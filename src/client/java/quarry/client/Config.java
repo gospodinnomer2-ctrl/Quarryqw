@@ -33,6 +33,12 @@ public class Config {
         {"Interface", "hud_arraylist", "ArrayList", "Список включённых функций справа, с анимацией"},
         {"Interface", "hud_notify", "Notifications", "Всплывающие уведомления при включении и выключении функций"},
         {"Interface", "quarryusers", "Quarry Users", "Значок ◆ у ников тех, кто тоже играет с Quarry (в TAB и над головой). Отправляет ваш ник на публичный сервис ntfy.sh"},
+        {"Interface", "mainmenu", "Main Menu", "Своё главное меню: часы, дата и круглые кнопки"},
+        {"Interface", "hud_media", "Media Player", "Что сейчас играет на компьютере: Spotify, Chrome, плеер (только Windows)"},
+        {"Interface", "hud_session", "Session Info", "Сколько вы играете и сколько целей добили"},
+        {"Interface", "hud_direction", "Direction", "Сторона света и угол, куда вы смотрите"},
+        {"Interface", "hud_worldinfo", "World Info", "Биом и уровень света там, где вы стоите"},
+        {"Interface", "hud_server", "Server Info", "Адрес сервера и сколько игроков онлайн"},
         {"Interface", "hud_fps", "FPS", "Счётчик кадров сверху экрана"},
         {"Interface", "hud_ping", "Ping", "Задержка до сервера"},
         {"Interface", "hud_coords", "Coordinates", "Ваши координаты и сторона света"},
@@ -51,6 +57,10 @@ public class Config {
         {"Interface", "hud_reach", "Reach", "С какого расстояния был последний удар"},
         {"Interface", "hud_cooldowns", "Cooldowns", "Перезарядка жемчуга, яблок, щита"},
         {"Visuals", "christmas", "Christmas", "Новый год: снег в мире и в меню, гирлянда, шапка Санты на игроках"},
+        {"Visuals", "attackind", "Attack Indicator", "Кольцо или полоска у прицела показывает, когда удар заряжен"},
+        {"Visuals", "killfx", "Kill Effect", "Эффект, когда вы добиваете цель: вспышка, души или тотем"},
+        {"Visuals", "cosmetics", "Cosmetics", "Шляпы, маски и плащ с логотипом на вашем персонаже"},
+        {"Visuals", "waypoints", "Waypoints", "Метки мест на экране. Команды: /wp add|del|list|clear. Точка смерти ставится сама"},
         {"Visuals", "nametags", "NameTags", "Красивые ники над игроками: тёмная плашка, здоровье, предметы"},
         {"Visuals", "jumpcircles", "Jump Circles", "Светящиеся круги, которые расходятся при прыжке"},
         {"Visuals", "chinahat", "China Hat", "Светящаяся шляпа-конус на голове (видна в режиме F5)"},
@@ -69,6 +79,9 @@ public class Config {
         {"Visuals", "hitbox", "Hitboxes", "Контуры существ, не видны сквозь стены"},
         {"Visuals", "target_esp", "Target ESP", "Эффект вокруг цели: призраки, ромбы, кольцо, шары или рамка"},
         {"Visuals", "hit_fx", "Hit Effects", "Частицы при вашем ударе по цели"},
+        {"Helper", "friends", "Friends", "Друзья подсвечиваются в никах. Команды: /friend add|del|list"},
+        {"Helper", "pvpsafe", "PvP Safe", "Не даёт случайно ударить друга из списка Friends"},
+        {"Helper", "configs", "Config Manager", "Профили настроек. Команды: /quarry save|load|list <имя>"},
         {"Helper", "sprint", "Auto Sprint", "Бег без зажатия клавиши, как «Переключение спринта»"},
         {"Helper", "norender", "NoRender", "Убирает огонь перед лицом, тряску и эффекты поля зрения"},
         {"Helper", "fullbright", "FullBright", "Максимальная яркость в тёмных местах (проверьте правила сервера)"},
@@ -117,6 +130,24 @@ public class Config {
             new Setting("density", "Density", null, 1, 8, 3),
             new Setting("length", "Ribbon Length", null, 8, 60, 26),
             new Setting("still", "Show When Still", onOff(), 0, 0, 0))),
+        Map.entry("hud_media", List.of(new Setting("bar", "Progress Bar", onOff(), 0, 0, 1))),
+        Map.entry("mainmenu", List.of(new Setting("clock", "Show Clock", onOff(), 0, 0, 1))),
+        Map.entry("attackind", List.of(
+            new Setting("style", "Style", new String[]{"Ring", "Bar"}, 0, 0, 0),
+            new Setting("size", "Size", null, 6, 20, 11))),
+        Map.entry("killfx", List.of(
+            new Setting("style", "Style", new String[]{"Burst", "Souls", "Totem"}, 0, 0, 0),
+            new Setting("color", "Color", new String[]{"Theme", "Rainbow"}, 0, 0, 0),
+            new Setting("sound", "Sound", onOff(), 0, 0, 1))),
+        Map.entry("cosmetics", List.of(
+            new Setting("hat", "Hat", new String[]{"None", "Crown", "Top Hat", "Halo", "Horns", "Cat Ears", "Bunny Ears"}, 0, 0, 0),
+            new Setting("mask", "Mask", new String[]{"None", "Visor", "Ninja", "Oni"}, 0, 0, 0),
+            new Setting("cape", "Cape", onOff(), 0, 0, 0),
+            new Setting("self", "On Me", onOff(), 0, 0, 1),
+            new Setting("others", "On Quarry Users", onOff(), 0, 0, 1))),
+        Map.entry("waypoints", List.of(
+            new Setting("dist", "Show Distance", onOff(), 0, 0, 1),
+            new Setting("size", "Size", null, 70, 140, 100))),
         Map.entry("crosshair", List.of(
             new Setting("style", "Style", new String[]{"Cross", "Dot", "Circle", "Square", "Diamond"}, 0, 0, 0),
             new Setting("color", "Color", new String[]{"Theme", "White", "Red", "Rainbow"}, 0, 0, 0),
@@ -206,7 +237,8 @@ public class Config {
             new Setting("fps", "FPS Limit", new String[]{"Unlimited", "Keep"}, 0, 0, 0),
             new Setting("vsync", "VSync", offKeep(), 0, 0, 0))));
 
-    private static final Set<String> DEFAULT_ON = Set.of("hud_fps", "hud_coords", "hud_armor", "hud_effects", "hud_keys", "christmas", "hud_watermark", "hud_arraylist", "hud_notify", "nametags", "jumpcircles", "dmgnum");
+    private static final Set<String> DEFAULT_ON = Set.of("hud_fps", "hud_coords", "hud_armor", "hud_effects", "hud_keys", "christmas", "hud_watermark", "hud_arraylist", "hud_notify", "nametags", "jumpcircles", "dmgnum",
+            "mainmenu", "killfx", "cosmetics", "waypoints", "friends", "pvpsafe", "configs");
     private static final Map<String, Boolean> ON = new HashMap<>();
     private static final Map<String, Integer> VAL = new HashMap<>();
     /** Свободные позиции элементов худа (левый верхний угол в координатах GUI); если записи нет, элемент стоит на своём месте. */
@@ -260,6 +292,10 @@ public class Config {
     public static void setTheme(int t) {
         theme = Math.max(0, Math.min(THEME_COLORS.length - 1, t));
         save();
+    }
+
+    public static Path file() {
+        return FILE;
     }
 
     public static void load() {

@@ -171,7 +171,7 @@ public class Nametags {
         Ui.panel(ctx, x, y, w, h, 8, 0xD0120D0B, (acc & 0x00FFFFFF) | 0x50000000);
         Ui.rrect(ctx, x + 6, y + 6, 2, 7, 1, acc);
         if (quarry) Ui.draw(ctx, font, "\u25C6", x + 12, y + 5, acc, false);
-        Ui.text(ctx, font, name, x + 12 + bw, y + 5, 0xFFFFFFFF, 1f, true, false);
+        Ui.text(ctx, font, name, x + 12 + bw, y + 5, Friends.is(p.getName().getString()) ? 0xFF7CE08A : 0xFFFFFFFF, 1f, true, false);
         Ui.draw(ctx, font, hs, x + w - 8 - hw, y + 5, hc, false);
         if (bar) {
             Ui.rrect(ctx, x + 8, y + 17, w - 16, 3, 1, 0xFF2A2420);

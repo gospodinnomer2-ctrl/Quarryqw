@@ -6,6 +6,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShapeRenderer;
@@ -38,6 +41,10 @@ public class Fx {
     }
 
     private static final List<Flash> FLASHES = new ArrayList<>();
+    private static final List<double[]> KILLS = new ArrayList<>();
+    private static LivingEntity tracked;
+    private static double kx, ky, kz, kh = 1.8;
+    public static int kills = 0;
     private static final List<Item> ITEMS = new ArrayList<>();
     private static final ArrayDeque<double[]> TRAIL = new ArrayDeque<>();
     private static final List<double[]> CIRCLES = new ArrayList<>();
@@ -75,6 +82,50 @@ public class Fx {
                 break;
         }
         return 0xFF000000 | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
+    }
+
+    /** Следим за целью: если она умерла вскоре после вашего удара, это килл. */
+    public static void killTick(Minecraft mc) {
+        if (mc.level == null || mc.player == null) {
+            tracked = null;
+            return;
+        }
+        if (tracked != null) {
+            if (!tracked.isAlive()) {
+                if (System.currentTimeMillis() - Combat.hitMs() < 3500) kill(mc);
+                tracked = null;
+            } else {
+                kx = tracked.getX();
+                ky = tracked.getY();
+                kz = tracked.getZ();
+                kh = tracked.getBbHeight();
+            }
+        }
+        LivingEntity t = Combat.target;
+        if (t != null && t.isAlive()) tracked = t;
+    }
+
+    private static void kill(Minecraft mc) {
+        kills++;
+        if (!Config.get("killfx")) return;
+        int style = Config.setting("killfx", "style");
+        if (style == 0) {
+            KILLS.add(new double[]{kx, ky + kh * 0.5, kz, System.currentTimeMillis()});
+            if (KILLS.size() > 4) KILLS.remove(0);
+        } else {
+            for (int i = 0; i < 28; i++) {
+                double rx = mc.level.getRandom().nextDouble() - 0.5, rz = mc.level.getRandom().nextDouble() - 0.5, ry = mc.level.getRandom().nextDouble();
+                if (style == 1) {
+                    mc.levelRenderer.addParticle(i % 4 == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SOUL, true,
+                            kx + rx, ky + ry * kh, kz + rz, 0.0, 0.05 + ry * 0.05, 0.0);
+                } else {
+                    mc.levelRenderer.addParticle(ParticleTypes.TOTEM_OF_UNDYING, true, kx, ky + kh * 0.5, kz, rx * 0.8, ry * 0.7, rz * 0.8);
+                }
+            }
+        }
+        if (Config.setting("killfx", "sound") == 1) {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LIGHTNING_BOLT_THUNDER, 1.7f, 0.5f));
+        }
     }
 
     /** Вспышка цвета на цели в момент вашего удара. */
@@ -130,7 +181,8 @@ public class Fx {
         BlockHitResult bhr = mc.hitResult instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK ? b : null;
         boolean outline = bhr != null && Config.get("blockoutline");
         boolean flashes = !FLASHES.isEmpty() && Config.get("hitcolor");
-        if (!circles && !ribbon && !outline && !flashes) return;
+        boolean bursts = !KILLS.isEmpty() && Config.get("killfx");
+        if (!circles && !ribbon && !outline && !flashes && !bursts) return;
 
         Vec3 cam = ctx.camera().getPosition();
         float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -166,6 +218,27 @@ public class Fx {
             }
         }
         if (ribbon) ribbon(mc, cam, pt, time);
+        if (bursts) {
+            int bm = Config.setting("killfx", "color");
+            long nowK = System.currentTimeMillis();
+            Iterator<double[]> ki = KILLS.iterator();
+            while (ki.hasNext()) {
+                double[] k = ki.next();
+                float age = (nowK - (long) k[3]) / 1000f;
+                if (age > 1.1f) {
+                    ki.remove();
+                    continue;
+                }
+                double bx = k[0] - cam.x, by = k[1] - cam.y, bz = k[2] - cam.z;
+                disc(bx, by, bz, 0.25 + 0.5 * (1f - age), mix(bm, 0.0, time), (1f - age) * 0.8f);
+                circle(bx, by - 0.9, bz, 0.3 + 1.6 * age, 0.07, (1f - age) * 0.9f, bm, time);
+                for (int i = 0; i < 22; i++) {
+                    double ang = i * 2.399963, sp = 1.1 + (i % 5) * 0.35, vy = 1.5 + (i % 3) * 0.5;
+                    disc(bx + Math.cos(ang) * sp * age * 0.9, by + vy * age - 2.2 * age * age, bz + Math.sin(ang) * sp * age * 0.9,
+                            0.05 * (1f - age) + 0.02, mix(bm, i / 22.0, time), (1f - age) * 0.9f);
+                }
+            }
+        }
         if (flashes) {
             long now = System.currentTimeMillis();
             int dur = Config.setting("hitcolor", "duration");

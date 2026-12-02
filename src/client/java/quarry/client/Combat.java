@@ -22,6 +22,10 @@ public class Combat {
     public static LivingEntity target = null;
 
     /** Когда цель последний раз была под прицелом (мс), нужно для плавного затухания ESP. */
+    public static long hitMs() {
+        return lastHitMs;
+    }
+
     public static long seenMs() {
         return targetSeen;
     }

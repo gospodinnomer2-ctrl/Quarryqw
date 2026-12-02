@@ -303,7 +303,9 @@ public class Hud {
         }
 
         Nametags.render(ctx, mc);
+        Waypoints.render(ctx, mc, tr);
         Crosshair.render(ctx, mc);
+        Crosshair.attack(ctx, mc);
 
         // FPS по центру сверху
         float pf = sm("fps").to(Config.get("hud_fps") ? 1f : 0f, 13f);
@@ -366,6 +368,15 @@ public class Hud {
             mem = used + " / " + (rt.maxMemory() >> 20) + " MB";
         }
         left.pill("memory", on, "RAM", mem);
+        on = Config.get("hud_session");
+        left.pill("session", on, "Session", on ? Info.session() : "");
+        on = Config.get("hud_direction");
+        left.pill("dir", on, "Dir", on ? Info.direction(mc) : "");
+        on = Config.get("hud_worldinfo");
+        left.pill("biome", on, "Biome", on ? Info.biome(mc) : "");
+        left.pill("light", on, "Light", on ? Info.light(mc) : "");
+        on = Config.get("hud_server");
+        left.pill("server", on, "Server", on ? Info.server(mc) : "");
 
         // справа сверху
         Stack right = new Stack(6f, true);
@@ -494,6 +505,8 @@ public class Hud {
             Ui.GA = 1f;
         }
 
+        int[] mb = Media.render(ctx, tr, sw, sh, acc, ACC2, sm("media"));
+        if (mb != null) hits.add(new Box("media", mb[0], mb[1], mb[2], mb[3]));
         keystrokes(mc, sh);
         editOverlay();
         toasts();

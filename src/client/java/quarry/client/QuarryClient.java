@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRe
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -49,6 +50,8 @@ public class QuarryClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(Hud::render);
         ClientLifecycleEvents.CLIENT_STOPPING.register(NoRender::restore);
         Hitbox.init();
+        Friends.init();
+        Commands.init();
         Fx.init();
         Nametags.init();
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
@@ -85,11 +88,17 @@ public class QuarryClient implements ClientModInitializer {
     }
 
     private static void tick(Minecraft mc) {
+        // своё главное меню вместо обычного
+        if (Config.get("mainmenu") && mc.screen instanceof TitleScreen) mc.setScreen(new QTitleScreen());
+        Info.tick(mc);
+        Media.tick(mc);
         while (menuKey.consumeClick()) {
             if (mc.screen == null) mc.setScreen(new MenuScreen());
         }
         Optimizer.tick(mc);
         Combat.tick(mc);
+        Fx.killTick(mc);
+        Waypoints.tick(mc);
         Fx.tick(mc);
         Nametags.tick(mc);
         Presence.tick(mc);
